@@ -187,6 +187,7 @@ class SubmissionConductor(object):
         max_jobs: int | float | None = None,
         automatic: bool = True,
         collate: bool = False,
+        rerun: bool = False,
     ) -> None:
         """Create a job submission manager.
 
@@ -225,6 +226,8 @@ class SubmissionConductor(object):
                 the pool reaches capacity.
             collate (bool): Whether a collate job is to be submitted (runs on
                 the project level, rather that on the sample level).
+            rerun (bool): Whether the jobs are submitted by 'looper rerun'.
+                Exposed to command templates as 'looper.rerun'.
         """
         super(SubmissionConductor, self).__init__()
 
@@ -243,6 +246,7 @@ class SubmissionConductor(object):
             self.extra_pipe_args = extra_args_override
             self.override_extra = True
         self.ignore_flags = ignore_flags
+        self.rerun = rerun
 
         self.dry_run = self.prj.dry_run
         self.delay = float(delay)
@@ -694,6 +698,9 @@ class SubmissionConductor(object):
             os.path.join(self.prj.submission_folder, settings[JOB_NAME_KEY]) + ".log"
         )
         settings["piface_dir"] = os.path.dirname(self.pl_iface.pipe_iface_file)
+        # Tell the command template whether this is 'looper rerun', so a
+        # pipeline interface can map it to its own pipeline's flag.
+        settings["rerun"] = bool(self.rerun)
         if hasattr(self.prj, "pipeline_config"):
             # Make sure it's a file (it could be provided as null.)
             pl_config_file = self.prj.pipeline_config

@@ -410,8 +410,21 @@ non-paths:
 - `looper.total_input_size` -- the sum of file sizes for all files marked as input files in the input schema
 - `looper.command` -- the result of populating the command template
 - `looper.job_name` -- job name made by concatenating the pipeline identifier and unique sample name
+- `looper.rerun` -- `True` when the command is `looper rerun`, otherwise `False`
 
 The `looper.command` value is what enables the two-layer template system, whereby the output of the command template is used as input to the submission template.
+
+The `looper.rerun` value tells the pipeline that looper is resubmitting samples that failed. Looper does not decide what that means for a pipeline. The pipeline interface maps it to the pipeline's own flag. For example, if a pipeline has a `--resume` flag to continue a failed run, its command template can pass it under `looper rerun`:
+
+```yaml
+command_template: >
+  pipeline.py --input {sample.file}
+  {% if looper.rerun is defined and looper.rerun %} --resume {% endif %}
+```
+
+Keep the `is defined` guard. Looper renders templates strictly, so a looper version from before this variable was added fails on the undefined variable and does not submit the job. With the guard, an older looper renders nothing there. For project-level pipelines (`looper runp`), `looper.rerun` is always `False`.
+
+There is no matching variable for `--ignore-flags`, because looper cannot know whether you want to continue those samples or start them over. Pass the pipeline's own flag yourself with `--command-extra`.
 
 #### 5. compute
 

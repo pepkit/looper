@@ -2,6 +2,11 @@
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [Unreleased]
+
+### Added
+- `looper.rerun` template variable, true under `looper rerun`, so a pipeline interface can pass its pipeline's own flag for continuing a failed run
+
 ## [2.1.1] -- 2026-03-25
 
 ### Changed
