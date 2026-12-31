@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Python 3.9 or later
+- Python 3.11 or later
 - pip (usually included with Python)
 
 ## Install with pip

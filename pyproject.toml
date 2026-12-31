@@ -4,7 +4,7 @@ version = "2.1.1"
 description = "A pipeline submission engine that parses sample inputs and submits pipelines for each sample."
 readme = "README.md"
 license = "BSD-2-Clause"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     { name = "Nathan Sheffield" },
     { name = "Vince Reuter" },
