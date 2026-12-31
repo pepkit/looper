@@ -76,6 +76,9 @@ def create_argparse_namespace(top_level_model: TopLevelParser) -> Namespace:
             # Add all command arguments to the namespace
             for argname, value in vars(cmd_value).items():
                 setattr(namespace, argname, value)
+            namespace.user_provided = (
+                top_level_model.model_fields_set | cmd_value.model_fields_set
+            )
             break
 
     namespace.command = command_name

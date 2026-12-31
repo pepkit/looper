@@ -2,6 +2,12 @@
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [Unreleased]
+
+### Fixed
+- Options typed on the command line take priority over the `cli` section of the looper config and PEP config again (regression in 2.1.0; see [#518](https://github.com/pepkit/looper/issues/518))
+- Typed `--output-dir`, `--pep-config`, `--sample-pipeline-interfaces` and `--project-pipeline-interfaces` are no longer replaced by the looper config
+
 ## [2.1.1] -- 2026-03-25
 
 ### Changed

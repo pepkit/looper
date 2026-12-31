@@ -486,6 +486,27 @@ class TestLooperRunSubmissionScript:
         sd = os.path.join(get_outdir(tp), "submission")
         verify_filecount_in_dir(sd, ".sub", 4)
 
+    def test_typed_options_beat_config(self, prep_temp_pep, tmp_path):
+        """Typed options win over the looper config; untyped ones come from it."""
+        tp = prep_temp_pep
+        with mod_yaml_data(tp) as config:
+            config["cli"] = {"run": {"limit": 1}}
+        config_outdir = get_outdir(tp)
+        typed_outdir = str(tmp_path / "typed")
+
+        x = test_args_expansion(
+            tp, "run", ["--limit", "2", "--output-dir", typed_outdir]
+        )
+        main(test_args=x)
+
+        # 2 samples x 2 pipelines
+        verify_filecount_in_dir(os.path.join(typed_outdir, "submission"), ".sub", 4)
+        assert not os.path.exists(os.path.join(config_outdir, "submission"))
+
+        # Nothing typed: the config limit applies
+        main(test_args=test_args_expansion(tp, "run"))
+        verify_filecount_in_dir(os.path.join(config_outdir, "submission"), ".sub", 2)
+
 
 class TestLooperCompute:
     @pytest.mark.parametrize("cmd", ["run", "runp"])

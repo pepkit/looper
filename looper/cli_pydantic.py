@@ -43,6 +43,8 @@ def flatten_args(args: TopLevelParser) -> Namespace:
     if subcmd_args is not None:
         for k, v in subcmd_args.model_dump().items():
             setattr(ns, k, v)
+    # Options the user actually gave, as opposed to ones filled in with defaults
+    ns.user_provided = args.model_fields_set | subcmd_args.model_fields_set
     return ns
 
 
@@ -188,7 +190,7 @@ def run_looper(args: Namespace, test_args=None):
         for looper_config_key, looper_config_item in looper_config_dict.items():
             if looper_config_key == CLI_KEY:
                 cli_modifiers_dict = looper_config_item
-            else:
+            elif looper_config_key not in args.user_provided:
                 setattr(args, looper_config_key, looper_config_item)
 
     except OSError as e:
