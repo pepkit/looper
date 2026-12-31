@@ -7,6 +7,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 - Options typed on the command line take priority over the `cli` section of the looper config and PEP config again (regression in 2.1.0; see [#518](https://github.com/pepkit/looper/issues/518))
 - Typed `--output-dir`, `--pep-config`, `--sample-pipeline-interfaces` and `--project-pipeline-interfaces` are no longer replaced by the looper config
+- Typed `--limit` is no longer ignored when a config sets `skip`, and the other way round
+- The HTTP API runs the command in the request; since 2.1.0 it ignored the request and failed. Unknown options are now rejected, and a run that exits with an error is marked `failed`
 
 ## [2.1.1] -- 2026-03-25
 

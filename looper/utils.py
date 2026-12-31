@@ -350,10 +350,14 @@ def enrich_args_via_cfg(
         _LOGGER.debug(msg=f"Merged CLI modifiers: {cfg_args_all}")
 
     # Start from the parsed args (typed values and defaults), then let config
-    # values replace only the ones the user did not type.
+    # values replace only the ones the user did not type. Limit and skip are
+    # alternatives, so typing one also rules out a config value for the other.
+    typed = set(parser_args.user_provided)
+    if typed & {"limit", "skip"}:
+        typed |= {"limit", "skip"}
     result = argparse.Namespace(**vars(parser_args))
     for argname, cfg_value in cfg_args_all.items():
-        if argname in parser_args.user_provided:
+        if argname in typed:
             continue
         if cfg_value is None and hasattr(result, argname):
             continue

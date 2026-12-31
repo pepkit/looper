@@ -66,6 +66,9 @@ test = [
     "pytest-remotedata",
     "GitPython",
     "psutil",
+    "fastapi>=0.100.0",
+    "httpx",
+    "uvicorn>=0.22.0",
 ]
 
 [tool.pytest.ini_options]

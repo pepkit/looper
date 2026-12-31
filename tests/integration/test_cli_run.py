@@ -507,6 +507,15 @@ class TestLooperRunSubmissionScript:
         main(test_args=test_args_expansion(tp, "run"))
         verify_filecount_in_dir(os.path.join(config_outdir, "submission"), ".sub", 2)
 
+    def test_typed_limit_beats_config_skip(self, prep_temp_pep):
+        """Limit and skip are alternatives, so a typed limit replaces a config skip."""
+        tp = prep_temp_pep
+        with mod_yaml_data(tp) as config:
+            config["cli"] = {"run": {"skip": 1}}
+        main(test_args=test_args_expansion(tp, "run", ["--limit", "1"]))
+        # 1 sample x 2 pipelines
+        verify_filecount_in_dir(os.path.join(get_outdir(tp), "submission"), ".sub", 2)
+
 
 class TestLooperCompute:
     @pytest.mark.parametrize("cmd", ["run", "runp"])

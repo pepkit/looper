@@ -8,7 +8,7 @@ This API provides an HTTP interface for running the `looper` commands, allowing 
 ### Running the server
 Run the app:
 ```bash
-looper-serve [--host <host IP address>] [--port <port>]
+python -m looper.api.main [--host <host IP address>] [--port <port>]
 ```
 
 > [!NOTE]
@@ -17,7 +17,7 @@ This assumes that all files specified in the arguments are available on the file
 ### Sending requests
 To test this, you can clone the [`hello_looper`](https://github.com/pepkit/hello_looper) repository and then run (for example) the following in a second terminal:
 ```bash
-curl -X POST -H "Content-Type: application/json" -d '{"run": {"time_delay": 5}, "looper_config": "/path/to/hello_looper/.looper.yaml"}' "http://127.0.0.1:8000"
+curl -X POST -H "Content-Type: application/json" -d '{"run": {"time_delay": 5, "config": "/path/to/hello_looper/.looper.yaml"}}' "http://127.0.0.1:8000"
 ```
 This will return a six-letter job ID, say `abc123`. Then get the result / output of the run with
 ```bash

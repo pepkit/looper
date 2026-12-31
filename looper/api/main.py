@@ -9,7 +9,8 @@ from fastapi import FastAPI, HTTPException
 
 from looper.api import stdout_redirects
 from looper.cli_pydantic import run_looper
-from looper.command_models.commands import SUPPORTED_COMMANDS, TopLevelParser
+from looper.command_models.arguments import Argument, ArgumentEnum
+from looper.command_models.commands import SUPPORTED_COMMANDS
 
 stdout_redirects.enable_proxy()
 
@@ -33,17 +34,74 @@ class Job(pydantic.BaseModel):
     )
 
 
-app = FastAPI(validate_model=True)
+class _Request(pydantic.BaseModel):
+    """Base for request models; a misspelled option is an error, not ignored."""
+
+    model_config = pydantic.ConfigDict(extra="forbid")
+
+
+class _OneCommandRequest(_Request):
+    @pydantic.model_validator(mode="after")
+    def _check_one_command(self):
+        given = [c.name for c in SUPPORTED_COMMANDS if getattr(self, c.name)]
+        if len(given) != 1:
+            raise ValueError("Give exactly one command, for example 'run'")
+        return self
+
+
+def _request_fields(arguments: list[Argument]) -> dict:
+    return {
+        arg.name: (
+            arg.default[0],
+            pydantic.Field(arg.default[1], description=arg.description),
+        )
+        for arg in arguments
+    }
+
+
+# Requests need their own models. The CLI's TopLevelParser reads its values from
+# the command line that started the server, not from the request.
+LooperRequest = pydantic.create_model(
+    "LooperRequest",
+    __base__=_OneCommandRequest,
+    **{
+        cmd.name: (
+            pydantic.create_model(
+                f"{cmd.name}_options",
+                __base__=_Request,
+                **_request_fields(cmd.arguments),
+            )
+            | None,
+            pydantic.Field(None, description=cmd.description),
+        )
+        for cmd in SUPPORTED_COMMANDS
+    },
+    **_request_fields(
+        [
+            ArgumentEnum.SILENT.value,
+            ArgumentEnum.VERBOSITY.value,
+            ArgumentEnum.LOGDEV.value,
+        ]
+    ),
+)
+
+
+app = FastAPI()
 jobs: Dict[str, Job] = {}
 
 
-def background_async(top_level_model: TopLevelParser, job_id: str) -> None:
-    argparse_namespace = create_argparse_namespace(top_level_model)
+def background_async(request: LooperRequest, job_id: str) -> None:
+    argparse_namespace = create_argparse_namespace(request)
     output_stream = stdout_redirects.redirect()
 
     try:
         run_looper(argparse_namespace)
         jobs[job_id].status = "completed"
+    except SystemExit as e:
+        # looper exits on many errors; that must not leave the job "in_progress"
+        jobs[job_id].status = "failed" if e.code else "completed"
+        if e.code:
+            jobs[job_id].error = f"looper exited with code {e.code}"
     except Exception as e:
         jobs[job_id].status = "failed"
         jobs[job_id].error = str(e)
@@ -54,41 +112,24 @@ def background_async(top_level_model: TopLevelParser, job_id: str) -> None:
         jobs[job_id].console_output = output_stream.getvalue()
 
 
-def create_argparse_namespace(top_level_model: TopLevelParser) -> Namespace:
+def create_argparse_namespace(request: LooperRequest) -> Namespace:
     """
-    Converts a TopLevelParser instance into an argparse.Namespace object.
+    Converts a request into an argparse.Namespace object for run_looper().
 
-    This function takes a TopLevelParser instance, and converts it into an
-    argparse.Namespace object compatible with run_looper().
-
-    :param TopLevelParser top_level_model: An instance of the TopLevelParser model
+    :param LooperRequest request: A validated request, holding one command
     :return argparse.Namespace: An argparse.Namespace object representing
         the parsed command-line arguments.
     """
-    namespace = Namespace()
-
-    # Find which command was specified and set it
-    command_name = None
-    for cmd in SUPPORTED_COMMANDS:
-        cmd_value = getattr(top_level_model, cmd.name, None)
-        if cmd_value is not None:
-            command_name = cmd.name
-            # Add all command arguments to the namespace
-            for argname, value in vars(cmd_value).items():
-                setattr(namespace, argname, value)
-            namespace.user_provided = (
-                top_level_model.model_fields_set | cmd_value.model_fields_set
-            )
-            break
-
-    namespace.command = command_name
-
-    # Add top-level arguments
-    namespace.silent = top_level_model.silent
-    namespace.verbosity = top_level_model.verbosity
-    namespace.logdev = top_level_model.logdev
-
-    return namespace
+    command = next(c.name for c in SUPPORTED_COMMANDS if getattr(request, c.name))
+    options = getattr(request, command)
+    return Namespace(
+        **vars(options),
+        command=command,
+        silent=request.silent,
+        verbosity=request.verbosity,
+        logdev=request.logdev,
+        user_provided=request.model_fields_set | options.model_fields_set,
+    )
 
 
 @app.post(
@@ -96,14 +137,14 @@ def create_argparse_namespace(top_level_model: TopLevelParser) -> Namespace:
     status_code=202,
     summary="Run Looper",
     description="Start a `looper` command with arguments specified in "
-    "`top_level_model` in the background and return a job identifier.",
+    "the request body in the background and return a job identifier.",
 )
 async def main_endpoint(
-    top_level_model: TopLevelParser, background_tasks: fastapi.BackgroundTasks
+    request: LooperRequest, background_tasks: fastapi.BackgroundTasks
 ) -> Dict:
     job = Job()
     jobs[job.id] = job
-    background_tasks.add_task(background_async, top_level_model, job.id)
+    background_tasks.add_task(background_async, request, job.id)
     return {"job_id": job.id}
 
 
