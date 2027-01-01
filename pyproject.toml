@@ -29,7 +29,7 @@ dependencies = [
     "jinja2",
     "logmuse>=0.2.0",
     "pandas>=2.0.2",
-    "pipestat>=0.12.0a1",
+    "pipestat>=0.16.0",
     "peppy>=0.50.0",
     "pyyaml>=3.12",
     "rich>=9.10.0",

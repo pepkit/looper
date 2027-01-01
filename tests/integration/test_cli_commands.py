@@ -3,6 +3,7 @@ import os.path
 import pandas as pd
 import pytest
 from peppy import Project
+from pipestat.exceptions import PipestatDataError
 from yaml import dump, safe_load
 
 from looper.cli_pydantic import main
@@ -188,15 +189,15 @@ class TestLooperCheck:
         _make_flags_pipestat(tp, FLAGS[1], pipeline_name)
 
         x = ["check", "--config", tp]
-        # Multiple flag files SHOULD cause pipestat to throw an assertion error
+        # Multiple flag files SHOULD cause pipestat to raise an error
         if flag_id != FLAGS[1]:
-            with pytest.raises(AssertionError):
+            with pytest.raises(PipestatDataError):
                 main(test_args=x)
 
     @pytest.mark.parametrize("flag_id", ["3333", "tonieflag", "bogus", "ms"])
     @pytest.mark.parametrize("pipeline_name", ["example_pipestat_pipeline"])
     def test_check_bogus(self, prep_temp_pep_pipestat, flag_id, pipeline_name):
-        """Verify that checking works when bogus flags are created"""
+        """Verify that checking ignores flags that are not in the status schema"""
         tp = prep_temp_pep_pipestat
         _make_flags_pipestat(tp, flag_id, pipeline_name)
 
@@ -205,7 +206,7 @@ class TestLooperCheck:
             results = main(test_args=x)
             result_key = list(results.keys())[0]
             for k, v in results[result_key].items():
-                assert v == flag_id
+                assert v is None
             print(results)
         except Exception:
             raise pytest.fail("DID RAISE {0}".format(Exception))

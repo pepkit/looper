@@ -7,6 +7,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 - Require Python 3.11 or newer
 - Require peppy 0.50 or newer. eido and pephubclient are now part of peppy, so looper no longer installs them separately
+- Require pipestat 0.16 or newer. With earlier versions, if each sample kept its results in its own folder, `looper check` showed no statuses and `looper rerun` skipped every sample, failed ones included
+- `looper check` ignores status flags that are not in the status schema
+- Looper warns about a pipeline name mismatch only when the pipeline interface and the output schema give different names, and no longer when one of them gives none. The warning says which name is used and how to fix it ([pipestat #209](https://github.com/pepkit/pipestat/issues/209))
 
 ### Fixed
 - Options typed on the command line take priority over the `cli` section of the looper config and PEP config again (regression in 2.1.0; see [#518](https://github.com/pepkit/looper/issues/518))
