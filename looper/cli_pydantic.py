@@ -43,6 +43,8 @@ def flatten_args(args: TopLevelParser) -> Namespace:
     if subcmd_args is not None:
         for k, v in subcmd_args.model_dump().items():
             setattr(ns, k, v)
+    # Options the user actually gave, as opposed to ones filled in with defaults
+    ns.user_provided = args.model_fields_set | subcmd_args.model_fields_set
     return ns
 
 
@@ -86,8 +88,8 @@ def run_looper(args: Namespace, test_args=None):
     # Lazy imports - only load when actually running commands
     import logmuse
     import yaml
-    from eido import inspect_project
-    from pephubclient import PEPHubClient
+    from peppy.eido import inspect_project
+    from peppy.pephubclient import PEPHubClient
     from rich.console import Console
 
     from . import __version__
@@ -185,10 +187,11 @@ def run_looper(args: Namespace, test_args=None):
             _LOGGER.info(f"Using looper config ({looper_cfg_path}).")
 
         cli_modifiers_dict = None
+        typed = getattr(args, "user_provided", set())
         for looper_config_key, looper_config_item in looper_config_dict.items():
             if looper_config_key == CLI_KEY:
                 cli_modifiers_dict = looper_config_item
-            else:
+            elif looper_config_key not in typed:
                 setattr(args, looper_config_key, looper_config_item)
 
     except OSError as e:

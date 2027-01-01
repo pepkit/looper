@@ -1,10 +1,10 @@
 [project]
 name = "looper"
-version = "2.1.1"
+version = "2.2.0"
 description = "A pipeline submission engine that parses sample inputs and submits pipelines for each sample."
 readme = "README.md"
 license = "BSD-2-Clause"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     { name = "Nathan Sheffield" },
     { name = "Vince Reuter" },
@@ -17,27 +17,25 @@ keywords = ["bioinformatics", "sequencing", "ngs"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: BSD License",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
     "colorama>=0.3.9",
-    "eido>=0.2.4",
     "jinja2",
     "logmuse>=0.2.0",
     "pandas>=2.0.2",
-    "pephubclient>=0.4.0",
-    "pipestat>=0.12.0a1",
-    "peppy>=0.40.6",
+    "pipestat>=0.16.0",
+    "peppy>=0.51.0",
     "pyyaml>=3.12",
     "rich>=9.10.0",
     "ubiquerg>=0.8.1",
     "yacman>=0.9.5",
-    "pydantic-settings>=2.0.0",
+    "pydantic-settings>=2.5.2",
     "psutil",
 ]
 
@@ -68,6 +66,14 @@ test = [
     "pytest-remotedata",
     "GitPython",
     "psutil",
+    "fastapi>=0.100.0",
+    "httpx",
+    "uvicorn>=0.22.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.8",  # CI's shared lint job installs this same version
 ]
 
 [tool.pytest.ini_options]
@@ -80,6 +86,7 @@ python_functions = ["test_*"]
 
 [tool.ruff]
 line-length = 88
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

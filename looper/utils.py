@@ -11,9 +11,9 @@ from logging import getLogger
 
 import jinja2
 import yaml
-from pephubclient.constants import RegistryPath
 from peppy import Project as peppyProject
 from peppy.const import CONFIG_KEY, NAME_KEY, SAMPLE_MODS_KEY
+from peppy.pephubclient.constants import RegistryPath
 from pydantic import ValidationError
 from rich.console import Console
 from rich.pretty import pprint
@@ -313,6 +313,8 @@ def enrich_args_via_cfg(
     Args:
         subcommand_name: The name of the command used.
         parser_args (argparse.Namespace): Parsed args by the original parser.
+            Its `user_provided` attribute is the set of names the user typed.
+            Without it, config values replace the values given here.
         test_args (dict): Dict of args used for pytesting.
         cli_modifiers (dict): Dict of args existing if user supplied cli args
             in looper config file.
@@ -348,47 +350,23 @@ def enrich_args_via_cfg(
         deep_update(cfg_args_all, looper_config_cli_modifiers)
         _LOGGER.debug(msg=f"Merged CLI modifiers: {cfg_args_all}")
 
-    result = argparse.Namespace()
-    cli_args = parser_args  # Use parser_args directly, already parsed
-
-    def set_single_arg(argname, default_source_namespace, result_namespace):
-        # Priority: CLI > cfg_args_all (PEP config) > parser default
-        cli_value = getattr(cli_args, argname, None)
-        cfg_value = cfg_args_all.get(argname) if cfg_args_all else None
-        default_value = getattr(default_source_namespace, argname, None)
-
-        if cli_value is not None and cli_value != default_value:
-            # CLI provided a non-default value - use it
-            r = convert_value(cli_value) if isinstance(cli_value, str) else cli_value
-        elif cfg_value is not None:
-            # PEP config provided a value
-            if isinstance(cfg_value, list):
-                r = [convert_value(i) for i in cfg_value]
-            elif isinstance(cfg_value, dict):
-                r = cfg_value
-            else:
-                r = convert_value(cfg_value)
-        else:
-            # Use default
-            r = default_value
-        setattr(result_namespace, argname, r)
-
-    # Copy all arguments from parser_args to result
-    for argname in vars(parser_args):
-        set_single_arg(argname, parser_args, result)
-
-    # Also add any cfg_args that weren't in parser_args
-    if cfg_args_all:
-        for argname in cfg_args_all:
-            if not hasattr(result, argname):
-                cfg_value = cfg_args_all[argname]
-                if isinstance(cfg_value, list):
-                    r = [convert_value(i) for i in cfg_value]
-                elif isinstance(cfg_value, dict):
-                    r = cfg_value
-                else:
-                    r = convert_value(cfg_value)
-                setattr(result, argname, r)
+    # Start from the parsed args (typed values and defaults), then let config
+    # values replace only the ones the user did not type. Limit and skip are
+    # alternatives, so typing one also rules out a config value for the other.
+    typed = set(getattr(parser_args, "user_provided", ()))
+    if typed & {"limit", "skip"}:
+        typed |= {"limit", "skip"}
+    result = argparse.Namespace(**vars(parser_args))
+    for argname, cfg_value in cfg_args_all.items():
+        if argname in typed:
+            continue
+        if cfg_value is None and hasattr(result, argname):
+            continue
+        if isinstance(cfg_value, list):
+            cfg_value = [convert_value(i) for i in cfg_value]
+        elif not isinstance(cfg_value, dict):
+            cfg_value = convert_value(cfg_value)
+        setattr(result, argname, cfg_value)
 
     return result
 

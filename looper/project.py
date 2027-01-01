@@ -11,11 +11,11 @@ except ImportError:
     # cached_property was introduced in python 3.8
     cached_property = property
 
-from eido import read_schema
 from jsonschema import ValidationError
 from pandas.core.common import flatten
 from peppy import Project as peppyProject
 from peppy.const import CONFIG_KEY
+from peppy.eido import read_schema
 from peppy.utils import make_abs_via_cfg
 from pipestat import PipestatManager
 
@@ -555,10 +555,21 @@ class Project(peppyProject):
         else:
             pipeline_name = None
 
-        # Warn user if there is a mismatch in pipeline_names from sources!!!
-        if pipeline_name != output_schema_pipeline_name:
+        # Two files can name the pipeline. An output schema that names none is the
+        # normal case, so only a real disagreement between the two is worth saying.
+        if (
+            pipeline_name is not None
+            and output_schema_pipeline_name is not None
+            and pipeline_name != output_schema_pipeline_name
+        ):
             _LOGGER.warning(
-                msg=f"Pipeline name mismatch detected. Pipeline interface: {pipeline_name}  Output schema: {output_schema_pipeline_name}  Defaulting to pipeline_interface value."
+                msg=(
+                    f"The pipeline interface calls this pipeline '{pipeline_name}' and "
+                    f"its output schema calls it '{output_schema_pipeline_name}'. "
+                    f"Looper is using '{pipeline_name}', and results are stored under "
+                    f"that name. Set the same pipeline_name in both files to stop this "
+                    f"warning."
+                )
             )
 
         try:

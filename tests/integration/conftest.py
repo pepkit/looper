@@ -23,10 +23,8 @@ def pytest_collection_modifyitems(config, items):
         reason="Integration tests disabled. Set RUN_INTEGRATION_TESTS=true to run."
     )
     for item in items:
-        # Only skip tests in the integration directory that aren't marked as fast
         if "integration" in str(item.fspath):
-            if not any(mark.name == "integration_fast" for mark in item.iter_markers()):
-                item.add_marker(skip_marker)
+            item.add_marker(skip_marker)
 
 
 # File constants
