@@ -2,7 +2,11 @@
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
-## [Unreleased]
+## [2.2.0] -- unreleased
+
+### Changed
+- Require Python 3.11 or newer
+- Require peppy 0.50 or newer. eido and pephubclient are now part of peppy, so looper no longer installs them separately
 
 ### Fixed
 - Options typed on the command line take priority over the `cli` section of the looper config and PEP config again (regression in 2.1.0; see [#518](https://github.com/pepkit/looper/issues/518))
