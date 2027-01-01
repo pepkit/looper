@@ -173,8 +173,10 @@ def main() -> None:
     parser.add_argument(
         "--host",
         type=str,
-        default="0.0.0.0",
-        help="Host IP address to use (127.0.0.1 for local access only)",
+        default="127.0.0.1",
+        help="Host IP address to use. The default accepts connections from this "
+        "computer only. Anyone who can connect can run commands as you, because "
+        "the server does not ask for a password",
     )
     parser.add_argument(
         "--port", type=int, default=8000, help="Port the server listens on"

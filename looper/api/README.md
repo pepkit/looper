@@ -11,6 +11,9 @@ Run the app:
 python -m looper.api.main [--host <host IP address>] [--port <port>]
 ```
 
+> [!WARNING]
+The server does not ask for a password, and a request can run any shell command as the user who started it. By default it accepts connections from the same computer only. Use `--host` to open it to others only on a network where you trust everyone.
+
 > [!NOTE]
 This assumes that all files specified in the arguments are available on the file system of the machine that is running the HTTP API server. Best make sure you use absolute file paths in all `looper` YAML configuration files.
 

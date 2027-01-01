@@ -187,10 +187,11 @@ def run_looper(args: Namespace, test_args=None):
             _LOGGER.info(f"Using looper config ({looper_cfg_path}).")
 
         cli_modifiers_dict = None
+        typed = getattr(args, "user_provided", set())
         for looper_config_key, looper_config_item in looper_config_dict.items():
             if looper_config_key == CLI_KEY:
                 cli_modifiers_dict = looper_config_item
-            elif looper_config_key not in args.user_provided:
+            elif looper_config_key not in typed:
                 setattr(args, looper_config_key, looper_config_item)
 
     except OSError as e:

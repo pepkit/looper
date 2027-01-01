@@ -2,20 +2,21 @@
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
-## [2.2.0] -- unreleased
+## [2.2.0] -- 2026-12-31
 
 ### Changed
 - Require Python 3.11 or newer
-- Require peppy 0.50 or newer. eido and pephubclient are now part of peppy, so looper no longer installs them separately
-- Require pipestat 0.16 or newer. With earlier versions, if each sample kept its results in its own folder, `looper check` showed no statuses and `looper rerun` skipped every sample, failed ones included
+- Require peppy 0.51 or newer. eido and pephubclient are now part of peppy, so looper no longer installs them separately. Their commands are now `peppy eido` and `peppy phc`; update scripts and pipeline interfaces that call `eido` or `phc`
+- Require pipestat 0.16 or newer. With earlier versions, if each sample kept its results in its own folder, `looper check` showed no statuses, `looper run` submitted every sample again, and `looper rerun` skipped every sample, failed ones included. Now `looper run` skips samples that already have a status in these projects too; use `--ignore-flags` to submit them anyway
 - `looper check` ignores status flags that are not in the status schema
 - Looper warns about a pipeline name mismatch only when the pipeline interface and the output schema give different names, and no longer when one of them gives none. The warning says which name is used and how to fix it ([pipestat #209](https://github.com/pepkit/pipestat/issues/209))
+- The HTTP API server accepts connections only from the same computer, unless you set `--host`. It has no password, and a request can run any command
 
 ### Fixed
 - Options typed on the command line take priority over the `cli` section of the looper config and PEP config again (regression in 2.1.0; see [#518](https://github.com/pepkit/looper/issues/518))
 - Typed `--output-dir`, `--pep-config`, `--sample-pipeline-interfaces` and `--project-pipeline-interfaces` are no longer replaced by the looper config
 - Typed `--limit` is no longer ignored when a config sets `skip`, and the other way round
-- The HTTP API runs the command in the request; since 2.1.0 it ignored the request and failed. Unknown options are now rejected, and a run that exits with an error is marked `failed`
+- The HTTP API runs the command in the request; since 2.1.0 it ignored the request and failed. Unknown options are now rejected, and a run that exits with an error code is marked `failed`
 
 ## [2.1.1] -- 2026-03-25
 

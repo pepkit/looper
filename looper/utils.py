@@ -314,6 +314,7 @@ def enrich_args_via_cfg(
         subcommand_name: The name of the command used.
         parser_args (argparse.Namespace): Parsed args by the original parser.
             Its `user_provided` attribute is the set of names the user typed.
+            Without it, config values replace the values given here.
         test_args (dict): Dict of args used for pytesting.
         cli_modifiers (dict): Dict of args existing if user supplied cli args
             in looper config file.
@@ -352,7 +353,7 @@ def enrich_args_via_cfg(
     # Start from the parsed args (typed values and defaults), then let config
     # values replace only the ones the user did not type. Limit and skip are
     # alternatives, so typing one also rules out a config value for the other.
-    typed = set(parser_args.user_provided)
+    typed = set(getattr(parser_args, "user_provided", ()))
     if typed & {"limit", "skip"}:
         typed |= {"limit", "skip"}
     result = argparse.Namespace(**vars(parser_args))

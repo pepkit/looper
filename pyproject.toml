@@ -30,12 +30,12 @@ dependencies = [
     "logmuse>=0.2.0",
     "pandas>=2.0.2",
     "pipestat>=0.16.0",
-    "peppy>=0.50.0",
+    "peppy>=0.51.0",
     "pyyaml>=3.12",
     "rich>=9.10.0",
     "ubiquerg>=0.8.1",
     "yacman>=0.9.5",
-    "pydantic-settings>=2.0.0",
+    "pydantic-settings>=2.5.2",
     "psutil",
 ]
 
