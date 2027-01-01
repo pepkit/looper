@@ -71,11 +71,6 @@ test = [
     "uvicorn>=0.22.0",
 ]
 
-[dependency-groups]
-dev = [
-    "ruff==0.17.8",  # CI's shared lint job installs this same version
-]
-
 [tool.pytest.ini_options]
 addopts = "-rfE"
 testpaths = ["tests/unit", "tests/divvytests"]  # Fast tests only by default
